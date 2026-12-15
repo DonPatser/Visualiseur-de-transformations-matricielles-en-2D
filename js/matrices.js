@@ -1,41 +1,41 @@
-// ============================================================
-// matrices.js : tout le calcul matriciel (la "logique métier")
-// Ici on ne touche ni au HTML ni au canvas, que des maths.
-// ============================================================
+// matrices.js : tout le calcul matriciel, sans HTML ni dessin
 
-// Matrice identité 3x3
-// C'est l'élément neutre : M x I = M. On s'en sert comme point de départ
-// quand aucune transformation n'a encore été appliquée.
+// Fonction qui renvoie la matrice identité 3x3
+// "export" = on pourra l'importer dans un autre fichier
 export function identityMatrix() {
 
+    // La matrice identité : des 1 sur la diagonale, des 0 ailleurs
+    // Elle ne change rien quand on multiplie (M x I = M)
     return [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1]
+        [1, 0, 0],   // ligne 1
+        [0, 1, 0],   // ligne 2
+        [0, 0, 1]    // ligne 3
     ];
 
 }
 
 
-// Multiplication de deux matrices 3x3 : result = A x B
-// Formule du cours : result[i][j] = somme sur k de A[i][k] * B[k][j]
-// (on prend la ligne i de A et la colonne j de B, et on fait le produit scalaire)
-// L'ordre est important : A x B n'est pas égal à B x A en général.
+// Multiplie deux matrices 3x3 : A x B
 export function multiplyMatrices(A, B) {
 
-    // on part d'une matrice remplie de zéros, on va additionner dedans
+    // On crée la matrice résultat remplie de 0 (on va additionner dedans)
     const result = [
         [0, 0, 0],
         [0, 0, 0],
         [0, 0, 0]
     ];
 
-    for (let i = 0; i < 3; i++) {          // i = numéro de ligne
+    // i parcourt les lignes du résultat (0, 1, 2)
+    for (let i = 0; i < 3; i++) {
 
-        for (let j = 0; j < 3; j++) {      // j = numéro de colonne
+        // j parcourt les colonnes du résultat (0, 1, 2)
+        for (let j = 0; j < 3; j++) {
 
-            for (let k = 0; k < 3; k++) {  // k = on additionne les 3 produits
+            // k parcourt les 3 produits à additionner pour une case
+            for (let k = 0; k < 3; k++) {
 
+                // formule du cours : ligne i de A fois colonne j de B
+                // le += additionne les 3 produits dans la case [i][j]
                 result[i][j] += A[i][k] * B[k][j];
 
             }
@@ -44,53 +44,56 @@ export function multiplyMatrices(A, B) {
 
     }
 
+    // on renvoie la matrice calculée
     return result;
 
 }
 
 
-// Multiplication matrice x vecteur colonne (3x3 fois 3x1)
-// Même principe que juste au-dessus, mais avec une seule colonne :
-// result[i] = somme sur j de matrix[i][j] * vector[j]
+// Multiplie une matrice 3x3 par un vecteur colonne de 3 valeurs
 export function multiplyMatrixVector(matrix, vector) {
 
+    // vecteur résultat avec 3 cases à 0
     const result = [0, 0, 0];
 
+    // i = chaque ligne de la matrice
     for (let i = 0; i < 3; i++) {
 
+        // j = chaque colonne de la matrice (et chaque valeur du vecteur)
         for (let j = 0; j < 3; j++) {
 
+            // produit scalaire de la ligne i avec le vecteur
             result[i] += matrix[i][j] * vector[j];
 
         }
 
     }
 
+    // on renvoie le nouveau vecteur
     return result;
 
 }
 
 
-// Applique une matrice à tous les points du polygone
-// Chaque point (x, y) devient le vecteur colonne (x, y, 1) : ce sont les
-// coordonnées homogènes. Le "1" en bas permet de faire la translation avec
-// une multiplication de matrices (sans lui, ce ne serait pas possible).
+// Applique une matrice à tous les points d'un polygone
 export function applyMatrixToPoints(matrix, points) {
 
+    // .map() fait une fonction sur chaque point et renvoie un nouveau tableau
     return points.map(point => {
 
-        // point sous forme de vecteur colonne homogène
+        // On transforme le point {x, y} en vecteur colonne homogène (x, y, 1)
+        // Le 1 sert pour que la translation marche avec une multiplication
         const vector = [
             point.x,
             point.y,
             1
         ];
 
+        // matrice x vecteur = nouveau vecteur
         const result = multiplyMatrixVector(matrix, vector);
 
-        // On divise par la 3e composante pour revenir en 2D.
-        // Avec nos transformations elle vaut toujours 1, donc ça ne change rien,
-        // mais c'est la façon correcte de repasser des coordonnées homogènes au plan.
+        // On repasse en 2D : on prend x et y, divisés par la 3e valeur
+        // (ici elle vaut toujours 1, donc ça ne change rien en pratique)
         return {
             x: result[0] / result[2],
             y: result[1] / result[2]

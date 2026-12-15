@@ -1,131 +1,111 @@
-// ============================================================
-// transformations.js : une fonction = une matrice de transformation
-// Toutes les matrices sont en 3x3 (coordonnées homogènes) et on
-// travaille avec des vecteurs colonnes : nouveau_point = M x point
-// ============================================================
+// transformations.js : une fonction par matrice de transformation
+// Toutes les matrices sont en 3x3 (coordonnées homogènes)
 
 
-// Changement d'échelle horizontal de facteur k
-// x est multiplié par k, y ne bouge pas.
-//   [k 0 0]   [x]   [k*x]
-//   [0 1 0] x [y] = [ y ]
-//   [0 0 1]   [1]   [ 1 ]
-export function scaleX(k) {
+// Échelle horizontale : x devient k*x, y ne bouge pas
+export function scaleX(k) {   // k = facteur donné par l'utilisateur
 
     return [
-        [k, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1]
+        [k, 0, 0],   // ligne 1 : x' = k*x
+        [0, 1, 0],   // ligne 2 : y' = y
+        [0, 0, 1]    // ligne 3 : toujours 0 0 1 pour garder le "1" homogène
     ];
 
 }
 
 
-// Changement d'échelle vertical de facteur k
-// Pareil mais c'est y qui est multiplié par k.
+// Échelle verticale : y devient k*y, x ne bouge pas
 export function scaleY(k) {
 
     return [
-        [1, 0, 0],
-        [0, k, 0],
+        [1, 0, 0],   // x' = x
+        [0, k, 0],   // y' = k*y
         [0, 0, 1]
     ];
 
 }
 
 
-// Translation de vecteur (a, b)
-// C'est ici qu'on a besoin des coordonnées homogènes : a et b sont dans la
-// 3e colonne, donc ils sont multipliés par le "1" du vecteur et ajoutés.
-//   [1 0 a]   [x]   [x + a]
-//   [0 1 b] x [y] = [y + b]
-//   [0 0 1]   [1]   [  1  ]
+// Translation de vecteur (a, b) : on déplace de a en x et de b en y
 export function translation(a, b) {
 
     return [
-        [1, 0, a],
-        [0, 1, b],
+        [1, 0, a],   // x' = x + a  (le a est multiplié par le 1 du vecteur)
+        [0, 1, b],   // y' = y + b
         [0, 0, 1]
     ];
 
 }
 
 
-// Symétrie par rapport à l'axe des abscisses (l'axe x)
-// Le point passe de l'autre côté de l'axe x : x reste pareil, y devient -y.
+// Symétrie par rapport à l'axe x : on inverse y
 export function symmetryX() {
 
     return [
-        [1, 0, 0],
-        [0, -1, 0],
+        [1, 0, 0],    // x' = x
+        [0, -1, 0],   // y' = -y
         [0, 0, 1]
     ];
 
 }
 
 
-// Symétrie par rapport à l'axe des ordonnées (l'axe y)
-// x devient -x, y reste pareil.
+// Symétrie par rapport à l'axe y : on inverse x
 export function symmetryY() {
 
     return [
-        [-1, 0, 0],
-        [0, 1, 0],
+        [-1, 0, 0],   // x' = -x
+        [0, 1, 0],    // y' = y
         [0, 0, 1]
     ];
 
 }
 
 
-// Rotation de 90° dans le sens antihoraire, centrée à l'origine
-// On part de la matrice de rotation générale avec l'angle t :
-//   [cos(t) -sin(t)]
-//   [sin(t)  cos(t)]
-// Pour t = 90° : cos = 0 et sin = 1. Résultat : (x, y) devient (-y, x).
-// Exemple : (1, 0) devient (0, 1), donc le point monte, c'est bien antihoraire.
+// Rotation de 90° antihoraire autour de l'origine
+// (cos 90° = 0 et sin 90° = 1 dans la matrice de rotation)
 export function rotation90() {
 
     return [
-        [0, -1, 0],
-        [1, 0, 0],
+        [0, -1, 0],   // x' = -y
+        [1, 0, 0],    // y' = x
         [0, 0, 1]
     ];
 
 }
 
 
-// Rotation de 180° (cos = -1, sin = 0) : (x, y) devient (-x, -y)
+// Rotation de 180° antihoraire (cos = -1, sin = 0)
 export function rotation180() {
 
     return [
-        [-1, 0, 0],
-        [0, -1, 0],
+        [-1, 0, 0],   // x' = -x
+        [0, -1, 0],   // y' = -y
         [0, 0, 1]
     ];
 
 }
 
 
-// Rotation de 270° (cos = 0, sin = -1) : (x, y) devient (y, -x)
+// Rotation de 270° antihoraire (cos = 0, sin = -1)
 export function rotation270() {
 
     return [
-        [0, 1, 0],
-        [-1, 0, 0],
+        [0, 1, 0],    // x' = y
+        [-1, 0, 0],   // y' = -x
         [0, 0, 1]
     ];
 
 }
 
 
-// Homothétie de rapport k, centrée à l'origine
-// Contrairement à l'échelle, ici x ET y sont multipliés par k :
-// la figure est agrandie (ou réduite) dans toutes les directions.
+// Homothétie de rapport k centrée à l'origine
+// = on multiplie x ET y par k (agrandissement ou réduction)
 export function homothety(k) {
 
     return [
-        [k, 0, 0],
-        [0, k, 0],
+        [k, 0, 0],   // x' = k*x
+        [0, k, 0],   // y' = k*y
         [0, 0, 1]
     ];
 
