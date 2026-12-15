@@ -1,4 +1,3 @@
-javascript
 import {
     identityMatrix,
     multiplyMatrices,
@@ -49,6 +48,17 @@ function addPoint(x = 0, y = 0) {
     `;
 
     pointsContainer.appendChild(row);
+}
+
+// Retirer la dernière ligne (minimum 3 points)
+function removePoint() {
+
+    if (pointsContainer.children.length <= 3) {
+        alert("Un polygone doit contenir au moins trois points.");
+        return;
+    }
+
+    pointsContainer.removeChild(pointsContainer.lastElementChild);
 }
 
 // Lire les coordonnées
@@ -187,7 +197,8 @@ function getTransformationMatrix() {
             if (
                 !aInput || !bInput ||
                 aInput.value.trim() === "" ||
-                bInput.value.trim() === ""
+                bInput.value.trim() === "" ||
+                !Number.isFinite(a) || !Number.isFinite(b)
             ) {
                 throw new Error("Valeurs de translation invalides.");
             }
@@ -362,6 +373,9 @@ function resetPolygon() {
 // Événements
 document.getElementById("addPoint")
     .addEventListener("click", () => addPoint());
+
+document.getElementById("removePoint")
+    .addEventListener("click", removePoint);
 
 document.getElementById("drawPolygon")
     .addEventListener("click", initializePolygon);
