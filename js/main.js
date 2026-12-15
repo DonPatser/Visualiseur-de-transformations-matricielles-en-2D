@@ -1,3 +1,9 @@
+// ============================================================
+// main.js : fait le lien entre la page HTML et les calculs.
+// Il lit ce que l'utilisateur tape, appelle les fonctions de matrices,
+// puis demande à canvas.js de redessiner.
+// ============================================================
+
 import {
     identityMatrix,
     multiplyMatrices,
@@ -18,7 +24,7 @@ import {
 
 import { drawCanvas } from "./canvas.js";
 
-// Éléments HTML
+// On récupère les éléments de la page une seule fois (via leur id dans le HTML)
 const canvas = document.getElementById("canvas");
 const pointsContainer = document.getElementById("pointsContainer");
 const transformationSelect = document.getElementById("transformation");
@@ -27,15 +33,19 @@ const historyList = document.getElementById("historyList");
 const matrixDisplay = document.getElementById("matrixDisplay");
 const message = document.getElementById("message");
 
-// Variables principales
-let originalPoints = [];
-let transformedPoints = [];
-let composedMatrix = identityMatrix();
-let history = [];
+// ---------- Variables principales (l'état de l'application) ----------
+let originalPoints = [];       // le polygone de départ, il ne change jamais
+let transformedPoints = [];    // le polygone après toutes les transformations
+let composedMatrix = identityMatrix();   // la matrice qui résume toutes les transformations
+let history = [];              // les noms des transformations appliquées (pour l'affichage)
 
-// Ajouter une ligne de coordonnées
+
+// ---------- Saisie des points ----------
+
+// Ajoute une ligne avec 2 champs (x et y) pour un nouveau sommet
 function addPoint(x = 0, y = 0) {
 
+    // le numéro du sommet = nombre de lignes déjà présentes + 1
     const index = pointsContainer.children.length + 1;
 
     const row = document.createElement("div");
@@ -50,7 +60,8 @@ function addPoint(x = 0, y = 0) {
     pointsContainer.appendChild(row);
 }
 
-// Retirer la dernière ligne (minimum 3 points)
+// Retire la dernière ligne, mais on garde toujours 3 points minimum
+// (sinon ce n'est plus un polygone)
 function removePoint() {
 
     if (pointsContainer.children.length <= 3) {
@@ -61,7 +72,9 @@ function removePoint() {
     pointsContainer.removeChild(pointsContainer.lastElementChild);
 }
 
-// Lire les coordonnées
+// Lit les champs et renvoie un tableau de points {x, y}
+// Si un champ est vide ou bizarre, on lance une erreur (elle est attrapée plus loin
+// avec un try/catch pour afficher un message à l'utilisateur)
 function readPoints() {
 
     const rows = document.querySelectorAll(".point-row");
@@ -73,13 +86,16 @@ function readPoints() {
         const xInput = row.querySelector(".point-x");
         const yInput = row.querySelector(".point-y");
 
+        // champ vide
         if (xInput.value.trim() === "" || yInput.value.trim() === "") {
             throw new Error("Veuillez compléter toutes les coordonnées.");
         }
 
+        // les inputs renvoient du texte, on le convertit en nombre
         const x = Number(xInput.value);
         const y = Number(yInput.value);
 
+        // Number.isFinite écarte NaN et Infinity
         if (!Number.isFinite(x) || !Number.isFinite(y)) {
             throw new Error("Coordonnées invalides.");
         }
@@ -94,15 +110,18 @@ function readPoints() {
     return points;
 }
 
-// Initialiser le polygone
+// Crée le polygone de départ à partir des champs et remet tout à zéro
 function initializePolygon() {
 
     try {
 
         originalPoints = readPoints();
 
+        // On copie chaque point avec {...point}. Sans ça, les deux tableaux
+        // pointeraient vers les mêmes objets et ils seraient liés.
         transformedPoints = originalPoints.map(point => ({ ...point }));
 
+        // nouvelle figure, donc on repart de zéro
         composedMatrix = identityMatrix();
         history = [];
 
@@ -114,11 +133,11 @@ function initializePolygon() {
 
     } catch (error) {
 
-        alert(error.message);
+        alert(error.message);   // affiche le message de l'erreur lancée plus haut
     }
 }
 
-// Actualiser le graphique
+// Redessine le repère avec les points actuels
 function refreshCanvas() {
 
     drawCanvas(
@@ -128,12 +147,17 @@ function refreshCanvas() {
     );
 }
 
-// Afficher les paramètres nécessaires
+
+// ---------- Paramètres des transformations ----------
+
+// Affiche les bons champs selon la transformation choisie dans le menu :
+// un champ k pour les échelles/homothétie, deux champs a et b pour la translation,
+// rien pour les symétries et rotations
 function updateParameters() {
 
     const type = transformationSelect.value;
 
-    parameters.innerHTML = "";
+    parameters.innerHTML = "";   // on vide d'abord
 
     if (["scaleX", "scaleY", "homothety"].includes(type)) {
 
@@ -155,15 +179,18 @@ function updateParameters() {
     }
 }
 
-// Récupérer la matrice de transformation
+// Renvoie { name, matrix } pour la transformation choisie.
+// "name" sert pour l'historique, "matrix" pour le calcul.
 function getTransformationMatrix() {
 
     const type = transformationSelect.value;
 
+    // Ces éléments n'existent que si le champ est affiché, donc ils peuvent être null
     const kInput = document.getElementById("valueK");
     const aInput = document.getElementById("valueA");
     const bInput = document.getElementById("valueB");
 
+    // valeur par défaut 0 si le champ n'existe pas
     const k = kInput ? Number(kInput.value) : 0;
     const a = aInput ? Number(aInput.value) : 0;
     const b = bInput ? Number(bInput.value) : 0;
@@ -194,6 +221,7 @@ function getTransformationMatrix() {
 
         case "translation":
 
+            // on vérifie les deux champs a et b
             if (
                 !aInput || !bInput ||
                 aInput.value.trim() === "" ||
@@ -207,6 +235,8 @@ function getTransformationMatrix() {
                 name: `Translation (${a}, ${b})`,
                 matrix: translation(a, b)
             };
+
+        // Les 5 cas suivants n'ont pas de paramètre, donc pas de vérification
 
         case "symmetryX":
 
@@ -260,9 +290,12 @@ function getTransformationMatrix() {
     }
 }
 
-// Appliquer une transformation
+
+// ---------- Application d'une transformation ----------
+
 function applyTransformation() {
 
+    // sécurité : il faut un polygone avant de le transformer
     if (originalPoints.length < 3) {
 
         alert("Veuillez d'abord créer un polygone.");
@@ -273,17 +306,25 @@ function applyTransformation() {
 
         const transformation = getTransformationMatrix();
 
-        // Composition : T2 × T1
+        // COMPOSITION : on multiplie la nouvelle matrice à GAUCHE de l'ancienne.
+        // Si on a déjà appliqué T1 (composedMatrix) et qu'on ajoute T2,
+        // le résultat est T2 x T1 (on applique T1 d'abord, puis T2).
+        // Si on inversait l'ordre, on obtiendrait un autre résultat,
+        // car la multiplication de matrices n'est pas commutative.
         const newMatrix = multiplyMatrices(
             transformation.matrix,
             composedMatrix
         );
 
+        // On applique la matrice composée au polygone ORIGINAL (pas au polygone
+        // déjà transformé). Comme ça on n'accumule pas d'erreurs d'arrondi
+        // et la matrice affichée correspond exactement à ce qu'on voit.
         const newPoints = applyMatrixToPoints(
             newMatrix,
             originalPoints
         );
 
+        // on met à jour l'état seulement si tout s'est bien passé
         composedMatrix = newMatrix;
         transformedPoints = newPoints;
 
@@ -301,11 +342,15 @@ function applyTransformation() {
     }
 }
 
-// Afficher l'historique
+
+// ---------- Affichage ----------
+
+// Met à jour la liste des transformations appliquées
 function updateHistory() {
 
     historyList.innerHTML = "";
 
+    // cas où il n'y a encore rien
     if (history.length === 0) {
 
         historyList.innerHTML =
@@ -324,7 +369,7 @@ function updateHistory() {
     });
 }
 
-// Afficher la matrice composée
+// Affiche la matrice composée dans un tableau HTML 3x3
 function updateMatrixDisplay() {
 
     matrixDisplay.innerHTML = "";
@@ -341,6 +386,8 @@ function updateMatrixDisplay() {
 
             const td = document.createElement("td");
 
+            // toFixed(4) arrondit à 4 décimales, et Number(...) enlève les zéros
+            // inutiles à la fin (2.0000 devient 2)
             td.textContent = Number(value.toFixed(4));
 
             tr.appendChild(td);
@@ -352,7 +399,7 @@ function updateMatrixDisplay() {
     matrixDisplay.appendChild(table);
 }
 
-// Réinitialiser le polygone
+// Revient au polygone original (efface l'historique et la matrice composée)
 function resetPolygon() {
 
     if (originalPoints.length === 0) return;
@@ -370,7 +417,9 @@ function resetPolygon() {
     message.textContent = "Polygone réinitialisé.";
 }
 
-// Événements
+
+// ---------- Événements (ce qui se passe quand on clique) ----------
+
 document.getElementById("addPoint")
     .addEventListener("click", () => addPoint());
 
@@ -386,12 +435,16 @@ document.getElementById("applyTransformation")
 document.getElementById("resetPolygon")
     .addEventListener("click", resetPolygon);
 
+// quand on change de transformation dans le menu, on met à jour les champs
 transformationSelect.addEventListener(
     "change",
     updateParameters
 );
 
-// Démarrage
+
+// ---------- Démarrage de la page ----------
+
+// Un triangle par défaut pour ne pas avoir un écran vide
 addPoint(-2, -1);
 addPoint(2, -1);
 addPoint(0, 2);
