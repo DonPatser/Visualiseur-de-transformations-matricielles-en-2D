@@ -1,0 +1,303 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f4f9;
+    color: #222;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+main {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 25px;
+    padding: 25px;
+}
+
+.panel,
+.visualization {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #172554;
+    font-size: 19px;
+}
+
+p {
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+textarea {
+    width: 100%;
+    height: 110px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    resize: vertical;
+    font-family: monospace;
+    font-size: 14px;
+}
+
+select,
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 7px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button.secondary {
+    background: #64748b;
+}
+
+button.secondary:hover {
+    background: #475569;
+}
+
+hr {
+    margin: 22px 0;
+    border: none;
+    border-top: 1px solid #ddd;
+}
+
+.parameter {
+    display: none;
+}
+
+#historyList {
+    padding-left: 20px;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+#matrixDisplay {
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 7px;
+    overflow-x: auto;
+    font-family: monospace;
+}
+
+.matrix {
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+.matrix td {
+    border: 1px solid #cbd5e1;
+    padding: 9px;
+    text-align: center;
+    min-width: 55px;
+}
+
+.canvas-container {
+    width: 100%;
+    overflow: auto;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 8px;
+}
+
+.legend {
+    display: flex;
+    gap: 25px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.original,
+.transformed {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+}
+
+.original {
+    background: #2563eb;
+}
+
+.transformed {
+    background: #ef4444;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+/* Coordonnées des sommets */
+
+.points-header,
+.point-row {
+    display: grid;
+    grid-template-columns: 55px 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.points-header {
+    font-size: 12px;
+    font-weight: bold;
+    color: #64748b;
+}
+
+.point-row span {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.point-row input {
+    min-width: 0;
+    margin: 0;
+}
+
+/* Interface */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 25px;
+    padding: 25px;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.visual-panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+}
+
+.button-light {
+    background: #e2e8f0;
+    color: #172554;
+}
+
+.button-danger {
+    background: #dc2626;
+}
+
+.canvas-wrap {
+    width: 100%;
+    overflow: auto;
+}
+
+.topbar-badge {
+    background: #2563eb;
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: bold;
+}
+
+.matrix-card {
+    margin-top: 25px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .button-row {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 900px) {
+
+    main {
+        grid-template-columns: 1fr;
+    }
+
+}

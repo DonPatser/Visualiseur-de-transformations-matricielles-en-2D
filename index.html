@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Visualiseur de transformations 2D</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">MATHÉMATIQUES · GÉOMÉTRIE</p>
+            <h1>Visualiseur de transformations 2D</h1>
+            <p class="subtitle">Manipulez des polygones à l'aide de matrices.</p>
+        </div>
+
+        <div class="topbar-badge">
+            Deuxième livrable
+        </div>
+    </header>
+
+    <main class="layout">
+
+        <aside class="sidebar">
+
+            <!-- CRÉATION DU POLYGONE -->
+            <section class="panel">
+
+                <div class="section-heading">
+                    <span class="step">01</span>
+                    <div>
+                        <h2>Mon polygone</h2>
+                        <p>Entrez au moins trois sommets.</p>
+                    </div>
+                </div>
+
+                <div class="points-header">
+                    <span>Sommet</span>
+                    <span>Coordonnée X</span>
+                    <span>Coordonnée Y</span>
+                </div>
+
+                <div id="pointsContainer"></div>
+
+                <div class="button-row">
+
+                    <button id="addPoint" class="button button-light">
+                        + Ajouter un point
+                    </button>
+
+                    <button id="drawPolygon" class="button button-primary">
+                        Afficher le polygone
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- TRANSFORMATIONS -->
+            <section class="panel">
+
+                <div class="section-heading">
+                    <span class="step">02</span>
+                    <div>
+                        <h2>Transformations</h2>
+                        <p>Choisissez une opération.</p>
+                    </div>
+                </div>
+
+                <label for="transformation">Type de transformation</label>
+
+                <select id="transformation">
+
+                    <option value="scaleX">Échelle horizontale</option>
+
+                    <option value="scaleY">Échelle verticale</option>
+
+                    <option value="translation">Translation</option>
+
+                    <option value="symmetryX">Symétrie par rapport à X</option>
+
+                    <option value="symmetryY">Symétrie par rapport à Y</option>
+
+                    <option value="rotation90">Rotation de 90°</option>
+
+                    <option value="rotation180">Rotation de 180°</option>
+
+                    <option value="rotation270">Rotation de 270°</option>
+
+                    <option value="homothety">Homothétie</option>
+
+                </select>
+
+                <div id="parameters"></div>
+
+                <button id="applyTransformation" class="button button-primary button-full">
+                    Appliquer la transformation
+                </button>
+
+                <button id="resetPolygon" class="button button-danger button-full">
+                    Réinitialiser
+                </button>
+
+            </section>
+
+            <!-- HISTORIQUE -->
+            <section class="panel">
+
+                <div class="section-heading">
+                    <span class="step">03</span>
+                    <div>
+                        <h2>Historique</h2>
+                        <p>Transformations appliquées.</p>
+                    </div>
+                </div>
+
+                <ol id="historyList">
+                    <li>Aucune transformation appliquée.</li>
+                </ol>
+
+            </section>
+
+        </aside>
+
+        <!-- VISUALISATION -->
+        <section class="visual-panel">
+
+            <div class="visual-heading">
+                <div>
+                    <p class="eyebrow">ESPACE DE TRAVAIL</p>
+                    <h2>Repère cartésien</h2>
+                </div>
+            </div>
+
+            <div class="canvas-wrap">
+
+                <canvas id="canvas" width="1000" height="720"></canvas>
+
+            </div>
+
+            <div class="legend">
+
+                <span>
+                    <i class="legend-dot original"></i>
+                    Polygone original
+                </span>
+
+                <span>
+                    <i class="legend-dot transformed"></i>
+                    Polygone transformé
+                </span>
+
+            </div>
+
+            <div class="matrix-card">
+
+                <div>
+                    <h3>Matrice composée</h3>
+                    <p>Résultat des transformations successives.</p>
+                </div>
+
+                <pre id="matrixDisplay"></pre>
+
+            </div>
+
+            <p id="message">
+                Saisissez vos points pour commencer.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Visualiseur de transformations matricielles en 2D
+    </footer>
+
+<script type="module" src="js/main.js"></script>
+
+</body>
+</html>
