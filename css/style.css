@@ -108,7 +108,8 @@ hr {
 }
 
 #historyList {
-    padding-left: 20px;
+    padding-left: 0;
+    list-style: none;
     line-height: 1.8;
     font-size: 14px;
 }
