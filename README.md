@@ -98,6 +98,8 @@ Matrice composée (T x R x S) :
 [0  0  1]
 ```
 
+![Exemple 1 : triangle](exemple1-triangle.png)
+
 ### Exemple 2 : quadrilatère, deux transformations
 
 Rectangle (0, 0), (3, 0), (3, 2), (0, 2). Transformations : symétrie par rapport à l'axe X, puis homothétie k = 2.
@@ -112,6 +114,8 @@ Matrice composée :
 [0  0 1]
 ```
 
+![Exemple 2 : quadrilatère](exemple2-quadrilatere.png)
+
 ### Exemple 3 : translation et rotation (l'ordre compte)
 
 Triangle (1, 0), (2, 0), (1, 1).
@@ -122,3 +126,11 @@ Triangle (1, 0), (2, 0), (1, 1).
 | Rotation 90° puis translation (2, 0) | (2, 1), (2, 2), (1, 1) | `[0 -1 2] [1 0 0] [0 0 1]` |
 
 Les deux résultats sont différents : la composition de transformations n'est pas commutative.
+
+Translation puis rotation :
+
+![Translation puis rotation](exemple3a-translation-puis-rotation.png)
+
+Rotation puis translation :
+
+![Rotation puis translation](exemple3b-rotation-puis-translation.png)
